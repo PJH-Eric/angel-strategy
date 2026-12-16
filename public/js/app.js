@@ -423,7 +423,7 @@
       const right = el('div', { class: 'panel' }, [S.widget.entryEl]);
       // 以圖為主的題型（天平、金字塔）：圖那一欄放寬
       body.classList.toggle('fig-main', pz.type === 'scale' || pz.type === 'pyramid');
-      main.classList.toggle('is-fixed', pz.type === 'deduce' || pz.type === 'arith' || pz.type === 'near');
+      main.classList.toggle('is-fixed', pz.type === 'deduce' || pz.type === 'arith' || pz.type === 'near' || pz.type === 'scale');
       body.appendChild(left); body.appendChild(right);
       drawHintBox();
       drawActions();

@@ -702,7 +702,7 @@
         const grid = el('div', { class: 'play' + (puzzle.type === 'scale' || puzzle.type === 'pyramid' ? ' fig-main' : '') }, [el('div', { class: 'panel panel-clues' }, [UI.scrollArea(widget.cluesEl, { label: t('play.clues') })]), el('div', { class: 'panel' }, [widget.entryEl])]);
         if (!act) grid.style.opacity = '.55';
         M.content.appendChild(grid);
-        if (M.main) M.main.classList.toggle('play-fixed', puzzle.type === 'deduce' || puzzle.type === 'arith' || puzzle.type === 'near');
+        if (M.main) M.main.classList.toggle('play-fixed', puzzle.type === 'deduce' || puzzle.type === 'arith' || puzzle.type === 'near' || puzzle.type === 'scale');
         const stopFit = Puzzle.autoFit(grid, grid.closest('.sa-view')), d0 = widget.destroy;
         widget.destroy = function () { stopFit(); d0(); };
       }

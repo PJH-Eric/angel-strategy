@@ -781,3 +781,11 @@ html:lang(ko) .home-support .support-label[lang="ko"] { display: inline; }
   .match.play-fixed .entry .dock .btn { min-height: 48px; }
   .match.play-fixed .entry .dock .btn.primary { min-height: 52px; }
 }
+
+/* 天平配重（矮橫向）：圖形格排成一列、砝碼不換頁，左欄天平圖縮到欄內可看完 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .is-fixed .entry .slots:has(.slot.wide), .play-fixed .entry .slots:has(.slot.wide) { flex-wrap: nowrap; gap: 6px; }
+  .play-main.is-fixed .entry .slot.wide, .match.play-fixed .entry .slot.wide { flex: 1 1 0; width: auto; min-width: 0; max-width: 130px; height: 48px; aspect-ratio: auto; padding: 0 4px; font-size: 20px; white-space: nowrap; }
+  .is-fixed .entry:has(.slot.wide) > .label, .play-fixed .entry:has(.slot.wide) > .label { display: none; }
+  .is-fixed .fig-main .fig-wrap svg.figure, .play-fixed .fig-main .fig-wrap svg.figure { max-height: calc(100dvh - 170px); }
+}
