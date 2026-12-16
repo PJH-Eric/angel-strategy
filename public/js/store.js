@@ -87,7 +87,7 @@
       return n;
     },
     setName: function (n) { write(K.name, String(n || '').slice(0, 12)); },
-    getChatOpen: function () { return read(K.chatOpen, true); },
+    getChatOpen: function () { return read(K.chatOpen, null); },   // null＝玩家尚未選過（手機預設收合、桌機預設展開）
     setChatOpen: function (v) { write(K.chatOpen, !!v); },
     getPid: function () {
       if (pid) return pid;

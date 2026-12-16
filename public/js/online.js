@@ -13,7 +13,8 @@
     const host = document.getElementById('app');
     const wrap = el('div');
     host.appendChild(wrap);
-    let open = o.persist ? Store.getChatOpen() : false;
+    let open = false;
+    if (o.persist) { const saved = Store.getChatOpen(); open = saved == null ? !narrow() : !!saved; }   // 手機首次進入預設收合；玩家自己開關過的選擇沿用
     let unread = 0, atBottom = true, previewT = null, bubbleEl = null;
     const msgsEl = el('div', { class: 'lc-msgs' });
     const sa = UI.scrollArea(msgsEl, { label: o.title() });
@@ -91,6 +92,7 @@
         setTimeout(function () { sa.sync(); sa.view.scrollTop = sa.view.scrollHeight; }, 0);
       } else {
         bubbleEl = el('div', { class: 'lc-bubble' }, [UI.button('', { cls: 'icon', icon: 'chat', aria: t('chat.title'), onClick: function () { setOpen(true); } })]);
+        if (unread > 0 && narrow()) bubbleEl.appendChild(el('span', { class: 'lc-badge', text: unread > 99 ? '99+' : String(unread) }));
         wrap.appendChild(bubbleEl);
       }
     }
@@ -104,6 +106,11 @@
           msgsEl.appendChild(line(m)); sa.sync();
           if (atBottom) sa.view.scrollTop = sa.view.scrollHeight;
           else { unread++; newBtn.textContent = t('chat.new', { n: unread }); newBtn.style.display = ''; }
+        } else if (!(o.hidden && o.hidden()) && bubbleEl && narrow()) {
+          // 手機：未讀只在浮鈕上顯示數字，不跳預覽文字
+          unread++;
+          const old = bubbleEl.querySelector('.lc-badge'); if (old) old.remove();
+          bubbleEl.appendChild(el('span', { class: 'lc-badge', text: unread > 99 ? '99+' : String(unread) }));
         } else if (!(o.hidden && o.hidden()) && bubbleEl) {
           bubbleEl.classList.remove('bounce'); void bubbleEl.offsetWidth; bubbleEl.classList.add('bounce');
           const old = bubbleEl.querySelector('.lc-preview'); if (old) old.remove();
@@ -385,6 +392,7 @@
     }
     function drawRooms() {
       if (!roomsHost) return;
+      const sv = roomsHost.closest ? roomsHost.closest('.sa-view') : null, keepTop = sv ? sv.scrollTop : 0;   // 重畫房間列表時保留捲動位置
       roomsHost.textContent = '';
       if (!S.rooms.length) { roomsHost.appendChild(el('p', { class: 'muted center', text: t('on.none') })); return; }
       S.rooms.forEach(function (r) {
@@ -396,6 +404,7 @@
         row.appendChild(UI.button(full || playing ? t('on.watch') : t('on.join'), { cls: 'small ' + (full || playing ? '' : 'primary'), onClick: function () { send({ t: 'room:join', id: r.id, role: full || playing ? 'spec' : 'play', name: S.name }); } }));
         roomsHost.appendChild(row);
       });
+      if (sv) sv.scrollTop = keepTop;
     }
     function joinPublic(id) {
       const r = S.rooms.filter(function (x) { return x.id === id; })[0];
