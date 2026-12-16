@@ -124,6 +124,7 @@
   /* 彈出選單（取代原生 select） */
   function menu(anchor, items, onPick, selected) {
     closeMenus();
+    anchor.setAttribute('aria-haspopup', 'listbox'); anchor.setAttribute('aria-expanded', 'true');
     const pop = el('div', { class: 'menu-pop', role: 'listbox' });
     items.forEach(function (it) {
       const b = el('button', { type: 'button', role: 'option', 'aria-selected': String(it.id === selected), text: it.label });
@@ -150,7 +151,10 @@
       }
     });
   }
-  function closeMenus() { document.querySelectorAll('.menu-pop').forEach(function (n) { n.remove(); }); }
+  function closeMenus() {
+    document.querySelectorAll('.menu-pop').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('[aria-haspopup="listbox"][aria-expanded="true"]').forEach(function (a) { a.setAttribute('aria-expanded', 'false'); });
+  }
 
   /* 彈窗：焦點鎖定、Escape 關閉、關閉後回到原焦點、遮罩 */
   function modal(opts) {

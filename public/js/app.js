@@ -149,27 +149,44 @@
 
   /* ---------- 單機選關 ---------- */
   App.screens.campaign = function (ctx, p) {
-    let diff = p.diff || 'baby';
+    let diff = p.diff || Store.lastDiff('camp', 'baby');
     ctx.setTitle(t('camp.title'));
     ctx.setBack(function () { go('home'); });
     const tabs = el('div', { class: 'tabs' });
-    const sub = el('p', { class: 'muted', style: 'margin:0' });
+    const resume = el('section', { class: 'panel resume', 'aria-label': t('camp.preview') });
+    const jumpBtn = UI.button('', { cls: 'small ghost jump-btn' });
+    jumpBtn.setAttribute('aria-haspopup', 'listbox'); jumpBtn.setAttribute('aria-expanded', 'false');
+    const jumpRow = el('div', { class: 'jump-row' }, [jumpBtn]);
     const gridHost = el('div', { style: 'display:flex;flex:1;min-height:0' });
+    function play(lv) { Store.setLastDiff('camp', diff); go('play', { mode: 'campaign', diff: diff, level: lv }); }
     function draw() {
       tabs.textContent = '';
       R.DIFFS.forEach(function (d) {
         // 難度名稱與進度分兩行，小手機五個分頁也放得下
-        const b = UI.button('', { cls: 'tab small tab2' + (d === diff ? ' is-on' : ''), aria: t('diff.' + d) + ' ' + Store.cleared(d) + '/' + R.LEVELS_PER_DIFF, onClick: function () { diff = d; draw(); } });
+        const b = UI.button('', { cls: 'tab small tab2' + (d === diff ? ' is-on' : ''), aria: t('diff.' + d) + ' ' + Store.cleared(d) + '/' + R.LEVELS_PER_DIFF, onClick: function () { diff = d; Store.setLastDiff('camp', d); draw(); } });
+        b.setAttribute('aria-pressed', d === diff ? 'true' : 'false');
         b.appendChild(el('span', { text: t('diff.' + d) })); b.appendChild(el('small', { text: Store.cleared(d) + '/' + R.LEVELS_PER_DIFF }));
         tabs.appendChild(b);
       });
-      sub.textContent = t('camp.sub');
+      // 目前進度：第一個還沒拿到星星的關卡（全破則停在最後一關）
+      let cur = 1;
+      while (cur < R.LEVELS_PER_DIFF && Store.stars(diff, cur) > 0) cur++;
+      // 置頂「繼續第 N 關」與題型預覽：一進來就知道要玩哪一題
+      const kind = R.levelKind(cur), boss = R.isBoss(cur), lim = R.timeLimitSec(diff, cur), hc = R.hintLimit(diff);
+      const kinds = R.levelPuzzles(diff, cur).map(function (z) { return z.type; }).filter(function (k, i, arr) { return arr.indexOf(k) === i; });
+      resume.textContent = '';
+      resume.appendChild(el('div', { class: 'kind-strip left' }, (boss ? [el('span', { class: 'kind-tag boss' }, [Icon.el(Icon.kind('boss')), el('b', { text: t('camp.boss') })])] : []).concat(kinds.map(function (k) { return el('span', { class: 'kind-tag' }, [Icon.el(Icon.kind(k)), el('span', { text: t('kind.' + k) })]); }), [
+        el('span', { class: 'badge', text: lim ? lim + 's' : '∞' }),
+        el('span', { class: 'badge', text: t('play.hints') + ' ' + (hc === Infinity ? '∞' : hc) })
+      ])));
+      resume.appendChild(el('p', { class: 'muted resume-desc', text: boss ? t('camp.bossDesc') : t('howk.' + kind) }));
+      resume.appendChild(UI.button(t('camp.continue', { n: cur }), { cls: 'primary big block', icon: 'play', onClick: function () { play(cur); } }));
       const grid = el('div', { class: 'lv-grid' });
       for (let lv = 1; lv <= R.LEVELS_PER_DIFF; lv++) {
         const ok = Store.unlocked(diff, lv), boss = R.isBoss(lv);
-        const b = UI.button('', { cls: 'lv' + (boss ? ' boss' : '') + (ok ? '' : ' locked'), aria: t('camp.level', { n: lv }), onClick: function () {
+        const b = UI.button('', { cls: 'lv' + (boss ? ' boss' : '') + (ok ? '' : ' locked') + (lv === cur ? ' is-cur' : ''), aria: t('camp.level', { n: lv }), onClick: function () {
           if (!ok) { UI.toast(t('camp.locked'), true); return; }
-          go('play', { mode: 'campaign', diff: diff, level: lv });
+          play(lv);
         } });
         const kind = R.levelKind(lv);
         b.appendChild(ok ? el('span', { class: 'no', text: String(lv) }) : Icon.el('lock', 'lk'));
@@ -180,24 +197,28 @@
         grid.appendChild(b);
       }
       gridHost.textContent = '';
-      gridHost.appendChild(UI.scrollArea(grid, { label: t('camp.title') }));
-      // 跳到區段／目前進度（200 關不用一直往下滑）
-      let cur = 1;
-      while (cur < R.LEVELS_PER_DIFF && Store.stars(diff, cur) > 0) cur++;
+      gridHost.appendChild(UI.scrollArea(el('div', null, [grid, el('p', { class: 'muted camp-note', text: t('camp.sub') })]), { label: t('camp.title') }));
+      // 「跳到」下拉：目前進度與每 50 關一段（200 關不用一直往下滑）
       const toLv = function (lv, smooth) { const tile = grid.children[lv - 1]; if (tile) tile.scrollIntoView({ block: lv === 1 ? 'start' : 'center', behavior: smooth && !Store.settings.reduce ? 'smooth' : 'auto' }); };
-      jump.textContent = '';
-      jump.appendChild(UI.button(t('camp.current') + ' ' + cur, { cls: 'small primary', icon: 'flag', onClick: function () { toLv(cur, true); } }));
-      for (let a = 1; a <= R.LEVELS_PER_DIFF; a += 50) (function (a) { jump.appendChild(UI.button(a + '–' + Math.min(R.LEVELS_PER_DIFF, a + 49), { cls: 'small ghost', onClick: function () { toLv(a, true); } })); })(a);
+      const items = [{ id: 'cur', label: t('camp.current') + ' ' + cur }];
+      for (let a = 1; a <= R.LEVELS_PER_DIFF; a += 50) items.push({ id: String(a), label: a + '–' + Math.min(R.LEVELS_PER_DIFF, a + 49) });
+      let picked = 'cur';
+      const label = function () { const it = items.filter(function (x) { return x.id === picked; })[0]; return t('camp.jump') + '：' + it.label; };
+      jumpBtn.textContent = label() + ' ▾';
+      jumpBtn.onclick = function () {
+        if (jumpBtn.getAttribute('aria-expanded') === 'true') { UI.closeMenus(); return; }
+        UI.menu(jumpBtn, items, function (id) { picked = id; jumpBtn.textContent = label() + ' ▾'; toLv(id === 'cur' ? cur : Number(id), true); }, picked);
+      };
       requestAnimationFrame(function () { toLv(cur, false); });
     }
-    const jump = el('div', { class: 'row jump-row', role: 'group', 'aria-label': t('camp.jump') });
-    ctx.screen.appendChild(el('div', { class: 'stack pad', style: 'flex:1;min-height:0' }, [tabs, sub, jump, gridHost]));
+    const head = el('div', { class: 'camp-head' }, [resume, tabs, jumpRow]);
+    ctx.screen.appendChild(el('div', { class: 'pad camp-page' }, [head, gridHost]));
     draw();
   };
 
   /* ---------- 每日挑戰 ---------- */
   App.screens.daily = function (ctx, p) {
-    let diff = p.diff || 'easy';
+    let diff = p.diff || Store.lastDiff('daily', 'easy');
     const date = R.taipeiDate();
     ctx.setTitle(t('daily.title'));
     ctx.setBack(function () { go('home'); });
@@ -205,7 +226,7 @@
     const info = el('div', { class: 'panel stack' });
     function draw() {
       tabs.textContent = '';
-      R.DIFFS.forEach(function (d) { tabs.appendChild(UI.button(t('diff.' + d), { cls: 'tab small' + (d === diff ? ' is-on' : ''), onClick: function () { diff = d; draw(); } })); });
+      R.DIFFS.forEach(function (d) { tabs.appendChild(UI.button(t('diff.' + d), { cls: 'tab small' + (d === diff ? ' is-on' : ''), onClick: function () { diff = d; Store.setLastDiff('daily', d); draw(); } })); });
       const best = Store.dailyBest(date, diff);
       const lim = R.dailyTimeLimitSec(diff);
       const today = R.dailyPuzzles(date, diff);
@@ -314,14 +335,14 @@
   }
   App.newSeed = newSeed;
   App.screens.random = function (ctx, p) {
-    let diff = p.diff || 'normal';
+    let diff = p.diff || Store.lastDiff('random', 'normal');
     ctx.setTitle(t('rand.title'));
     ctx.setBack(function () { go('home'); });
     const tabs = el('div', { class: 'tabs' });
     const info = el('div', { class: 'panel stack' });
     function draw() {
       tabs.textContent = '';
-      R.DIFFS.forEach(function (d) { tabs.appendChild(UI.button(t('diff.' + d), { cls: 'tab small' + (d === diff ? ' is-on' : ''), onClick: function () { diff = d; draw(); } })); });
+      R.DIFFS.forEach(function (d) { tabs.appendChild(UI.button(t('diff.' + d), { cls: 'tab small' + (d === diff ? ' is-on' : ''), onClick: function () { diff = d; Store.setLastDiff('random', d); draw(); } })); });
       const st = Store.randomStat(diff), lim = R.randomTimeLimitSec(diff), hc = R.hintLimit(diff);
       info.textContent = '';
       info.appendChild(el('h3', { class: 'kind-h' }, [Icon.el('dice'), el('span', { text: t('rand.title') + ' ・ ' + t('diff.' + diff) })]));

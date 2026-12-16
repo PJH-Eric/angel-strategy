@@ -356,13 +356,25 @@
       destroy: function () { document.removeEventListener('keydown', onKey); } };
   }
 
+  /* 作答區釘選：算式／答案格固定在捲動區上緣、送出列固定在下緣（窄螢幕與矮螢幕由 CSS 啟用 sticky），
+     長算式只在自己的框內捲動，不會把按鈕推出畫面 */
+  function dock(w) {
+    const e = w && w.entryEl;
+    if (!e) return w;
+    e.classList.add('entry');
+    const rows = Array.prototype.filter.call(e.children, function (c) { return c.classList.contains('row'); });
+    if (rows.length) rows[rows.length - 1].classList.add('dock');
+    const ans = Array.prototype.filter.call(e.children, function (c) { return c.classList.contains('expr') || c.classList.contains('slots'); })[0];
+    if (ans) ans.classList.add('answer-fix');
+    return w;
+  }
   function mount(pz, o) {
     switch (pz.type) {
-      case 'deduce': return mountDeduce(pz, o);
-      case 'rule': return mountRule(pz, o);
-      case 'scale': return mountScale(pz, o);
-      case 'pyramid': return mountPyramid(pz, o);
-      default: return mountArith(pz, o);
+      case 'deduce': return dock(mountDeduce(pz, o));
+      case 'rule': return dock(mountRule(pz, o));
+      case 'scale': return dock(mountScale(pz, o));
+      case 'pyramid': return dock(mountPyramid(pz, o));
+      default: return dock(mountArith(pz, o));
     }
   }
 
