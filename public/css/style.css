@@ -789,3 +789,28 @@ html:lang(ko) .home-support .support-label[lang="ko"] { display: inline; }
   .is-fixed .entry:has(.slot.wide) > .label, .play-fixed .entry:has(.slot.wide) > .label { display: none; }
   .is-fixed .fig-main .fig-wrap svg.figure, .play-fixed .fig-main .fig-wrap svg.figure { max-height: calc(100dvh - 170px); }
 }
+
+/* ---------- 超矮橫屏（高 ≤ 340，如 568×320）：頂列、答案格與送出列壓縮，兩排數字鍵與送出列同屏；按鍵觸控區仍 ≥ 44px ---------- */
+@media (max-height: 340px) and (orientation: landscape) {
+  .topbar { min-height: 0; padding-top: calc(2px + var(--safe-t)); padding-bottom: 2px; }
+  .pad { padding-bottom: calc(4px + var(--safe-b)); }
+  .play-main.is-fixed { gap: 4px; }
+  .match.play-fixed { gap: 4px 8px; }
+  .play-main.is-fixed > .play { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(344px, 64%); }
+  .match.play-fixed .stack > .stack > .play { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(344px, 64%); }
+  .play-main.is-fixed .play > .panel, .match.play-fixed .play > .panel { padding: 4px 8px; }
+  .play-main.is-fixed .entry, .match.play-fixed .entry { gap: 4px; }
+  .play-main.is-fixed .entry .slots, .match.play-fixed .entry .slots, .play-main.is-fixed .entry .slots.answer-fix, .match.play-fixed .entry .slots.answer-fix { padding: 0; }
+  .play-main.is-fixed .entry .slot:not(.wide), .match.play-fixed .entry .slot:not(.wide) { width: 44px; min-width: 44px; height: 44px; aspect-ratio: auto; font-size: 24px; }
+  .play-main.is-fixed .entry .pad-grid, .match.play-fixed .entry .pad-grid { gap: 4px; }
+  .play-main.is-fixed .entry .expr, .match.play-fixed .entry .expr { min-height: 40px; max-height: 56px; padding: 2px 8px; }
+  .play-main.is-fixed .entry .nums, .match.play-fixed .entry .nums { gap: 4px; flex-wrap: nowrap; }
+  .play-main.is-fixed .entry .nums .num, .match.play-fixed .entry .nums .num { flex: 1 1 0; min-width: 0; max-width: 72px; padding-inline: 2px; }
+  .play-main.is-fixed .entry .ops, .match.play-fixed .entry .ops { grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 3px; max-width: none; }
+  .play-main.is-fixed .entry .dock, .match.play-fixed .entry .dock { margin: 0 -8px -4px; padding-top: 4px; padding-bottom: 4px; padding-right: 8px; gap: 6px; }
+  .play-main.is-fixed .entry .dock { padding-left: 8px; }
+  .play-main.is-fixed .entry .dock .btn { min-height: 44px; }
+  .play-main.is-fixed .entry .dock .btn.primary { min-height: 46px; }
+  .match.play-fixed .entry .dock .btn { min-height: 44px; }
+  .match.play-fixed .entry .dock .btn.primary { min-height: 46px; }
+}
