@@ -383,7 +383,7 @@
     const body = el('div', { class: 'play' });
     const hintBox = el('div', { class: 'sol', style: 'display:none;border-left-color:var(--cyan)' });
     const actions = el('div', { class: 'row' });
-    const main = el('div', { class: 'stack', style: 'padding:0 2px 14px' }, [hud, body, hintBox, actions]);
+    const main = el('div', { class: 'stack play-main', style: 'padding:0 2px 14px' }, [hud, body, hintBox, actions]);
     ctx.screen.appendChild(el('div', { class: 'pad', style: 'flex:1;min-height:0;display:flex' }, [UI.scrollArea(main, { label: t('app.name') })]));
 
     function remainSec() { return limit == null ? null : Math.max(0, limit - S.elapsed / 1000); }
@@ -418,10 +418,12 @@
       body.textContent = '';
       const o = { state: S.wstate, onChange: function (st) { S.wstate = st; }, onSubmit: function (ans) { submit(ans); } };
       S.widget = Puzzle.mount(pz, o);
-      const left = el('div', { class: 'panel' }, [S.widget.cluesEl]);
+      /* 線索／題目欄包進自訂捲動區：矮橫向時整題固定在一屏，長線索只在左欄捲動 */
+      const left = el('div', { class: 'panel panel-clues' }, [UI.scrollArea(S.widget.cluesEl, { label: t('play.clues') })]);
       const right = el('div', { class: 'panel' }, [S.widget.entryEl]);
       // 以圖為主的題型（天平、金字塔）：圖那一欄放寬
       body.classList.toggle('fig-main', pz.type === 'scale' || pz.type === 'pyramid');
+      main.classList.toggle('is-fixed', pz.type === 'deduce' || pz.type === 'arith' || pz.type === 'near');
       body.appendChild(left); body.appendChild(right);
       drawHintBox();
       drawActions();

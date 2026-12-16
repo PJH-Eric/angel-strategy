@@ -708,3 +708,76 @@ html:lang(ko) .home-support .support-label[lang="ko"] { display: inline; }
   .entry .dock { margin: 0 -10px -10px; padding: 8px 10px 10px; }
 }
 @media (max-width: 340px) { .chip .chip-ic { display: none; } }
+
+/* ---------- 矮橫向（手機橫拿）：整題固定在一屏。上方一列合併關卡／計時與操作鈕，左欄線索獨立捲動，右欄由上而下為答案格、數字、送出列 ---------- */
+.panel-clues .sa-view { padding-right: 0; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .play-main.is-fixed { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: 100%; padding-bottom: 0 !important; }
+  .play-main.is-fixed > .hud { grid-column: 1; grid-row: 1; flex-wrap: nowrap; }
+  .play-main.is-fixed > .hud .chip { min-height: 40px; flex: 0 1 auto; max-width: none; }
+  .play-main.is-fixed > .hud .chip.kind { flex: 1 1 auto; }
+  .play-main.is-fixed > .hud .chip .chip-tx span { display: none; }
+  .play-main.is-fixed > .hud .chip { padding: 2px 8px; }
+  .play-main.is-fixed > .hud .chip .chip-tx b { overflow: visible; text-overflow: clip; }
+  .play-main.is-fixed > .hud .chip.kind .chip-tx b { overflow: hidden; text-overflow: ellipsis; }
+  .play-main.is-fixed > .row:last-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; gap: 6px; }
+  .play-main.is-fixed > .row:last-child .btn { min-height: 44px; white-space: nowrap; }
+  .play-main.is-fixed > .row:last-child .btn .ic { width: 22px; height: 22px; }
+  .play-main.is-fixed > .play { grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: hidden; grid-auto-rows: minmax(0, 1fr); }
+  .play-main.is-fixed > .sol { grid-column: 1 / -1; grid-row: 3; max-height: 52px; overflow-y: auto; scrollbar-width: none; margin: 0; padding: 6px 10px; }
+  .play-main.is-fixed > .play > .panel { min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .play-main.is-fixed > .play > .panel-clues > .sa { flex: 1; min-height: 0; }
+  .play-main.is-fixed > .play > .panel-clues .sa-view { padding-right: 12px; }
+  .play-main.is-fixed > .play > .panel:not(.panel-clues) { overflow-y: auto; scrollbar-width: none; }
+  .play-main.is-fixed > .play > .panel:not(.panel-clues)::-webkit-scrollbar { display: none; }
+  .play-main.is-fixed .entry { gap: 6px; min-height: 100%; justify-content: space-between; }
+  .play-main.is-fixed .entry .slots, .play-main.is-fixed .entry .slots.answer-fix { margin: 0; padding: 2px 0; }
+  .play-main.is-fixed .entry .slot { width: 44px; min-width: 44px; aspect-ratio: 6 / 7; }
+  .play-main.is-fixed .entry .pad-grid { gap: 6px; }
+  .play-main.is-fixed .entry .pad-grid .btn { min-height: 44px; }
+  .play-main.is-fixed .entry .dock { margin: 0 -10px -8px; padding: 6px 10px; }
+  .play-main.is-fixed .entry .dock .btn { min-height: 48px; }
+  .play-main.is-fixed .entry .dock .btn.primary { min-height: 52px; }
+  .play-main.is-fixed .entry .num { min-height: 44px; }
+  .play-main.is-fixed > .row:last-child .btn { padding-inline: 10px; }
+  .play-main.is-fixed .entry .ops .btn { min-height: 44px; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  .play-main.is-fixed > .row:last-child .btn { font-size: 0; min-width: 44px; justify-content: center; gap: 0; }
+}
+
+/* ---------- 線上對局：作答區固定 ---------- */
+.match .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  /* 右下角的聊天泡泡不遮住退格：送出列左側讓出泡泡的位置 */
+  .match .entry .dock { padding-left: calc(66px + var(--safe-l)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .match.play-fixed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px 8px; height: 100%; padding-bottom: 0 !important; align-content: stretch; }
+  .match.play-fixed > .stack { display: contents; }
+  .match.play-fixed .hud { grid-column: 1; grid-row: 1; display: flex; flex-wrap: nowrap; }
+  .match.play-fixed .hud .chip { min-height: 40px; flex: 0 0 auto; max-width: none; padding: 2px 8px; }
+  .match.play-fixed .hud .chip .chip-tx span { display: none; }
+  .match.play-fixed > .panel:first-child { grid-column: 2; grid-row: 1; padding: 4px 8px; min-width: 0; clip-path: none; display: flex; align-items: center; gap: 8px; }
+  .match.play-fixed > .panel:first-child h3 { display: none; }
+  .match.play-fixed > .panel:first-child .board { flex: 1; min-width: 0; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(96px, 1fr); overflow-x: auto; scrollbar-width: none; }
+  .match.play-fixed > .panel:first-child .board::-webkit-scrollbar { display: none; }
+  .match.play-fixed > .panel:first-child .board .p { padding: 2px 8px; min-height: 30px; }
+  .match.play-fixed .stack > .muted.center { grid-column: 1 / -1; grid-row: 2; min-height: 0 !important; margin: 0; }
+  .match.play-fixed .stack > .muted.center:empty { display: none; }
+  .match.play-fixed .stack > .stack { grid-column: 1 / -1; grid-row: 3; display: flex; min-height: 0; }
+  .match.play-fixed .stack > .stack > .play { flex: 1; min-height: 0; overflow: hidden; grid-template-columns: minmax(180px, 36%) 1fr; grid-auto-rows: minmax(0, 1fr); }
+  .match.play-fixed .play > .panel { min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .match.play-fixed .play > .panel-clues > .sa { flex: 1; min-height: 0; }
+  .match.play-fixed .play > .panel-clues .sa-view { padding-right: 12px; padding-bottom: 56px; }
+  .match.play-fixed .play > .panel:not(.panel-clues) { overflow-y: auto; scrollbar-width: none; }
+  .match.play-fixed .play > .panel:not(.panel-clues)::-webkit-scrollbar { display: none; }
+  .match.play-fixed .entry { gap: 6px; min-height: 100%; justify-content: space-between; }
+  .match.play-fixed .entry .slots, .match.play-fixed .entry .slots.answer-fix { margin: 0; padding: 2px 0; }
+  .match.play-fixed .entry .slot { width: 44px; min-width: 44px; aspect-ratio: 6 / 7; }
+  .match.play-fixed .entry .pad-grid { gap: 6px; }
+  .match.play-fixed .entry .pad-grid .btn, .match.play-fixed .entry .num, .match.play-fixed .entry .ops .btn { min-height: 44px; }
+  .match.play-fixed .entry .dock { margin: 0 -10px -8px; padding: 6px 10px; }
+  .match.play-fixed .entry .dock .btn { min-height: 48px; }
+  .match.play-fixed .entry .dock .btn.primary { min-height: 52px; }
+}

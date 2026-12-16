@@ -548,6 +548,7 @@
       const left = el('div', { class: 'panel' }, [el('h3', { text: t('m.score') + ' ・ ' + (S.match.format === 'chips' ? t('m.chips') : '') }), M.board]);
       const right = el('div', { class: 'stack' }, [M.chips, M.status, M.content]);
       const main = el('div', { class: 'match', style: 'padding-bottom:80px' }, [left, right]);
+      M.main = main;
       ctx.screen.appendChild(el('div', { class: 'pad', style: 'flex:1;min-height:0;display:flex' }, [UI.scrollArea(main, { label: rm.name })]));
       mountChat('room');
       tick = setInterval(onTick, 250);
@@ -620,6 +621,7 @@
       if (widget) { widget.destroy(); widget = null; }
       const cur = S.match.cur;
       M.content.textContent = '';
+      if (M.main) M.main.classList.remove('play-fixed');
       drawBoard();
       const act = canAct() && !(S.picked || S.solved);
       // 搶答題不需要標題框（上方已有題型標籤），只有心理戰顯示規則說明
@@ -697,9 +699,10 @@
         const puzzle = cur.puzzle;
         const o = { onSubmit: function (ans) { if (canAct() && !S.solved) send({ t: 'm:solve', answer: ans }); } };
         widget = Puzzle.mount(puzzle, o);
-        const grid = el('div', { class: 'play' + (puzzle.type === 'scale' || puzzle.type === 'pyramid' ? ' fig-main' : '') }, [el('div', { class: 'panel' }, [widget.cluesEl]), el('div', { class: 'panel' }, [widget.entryEl])]);
+        const grid = el('div', { class: 'play' + (puzzle.type === 'scale' || puzzle.type === 'pyramid' ? ' fig-main' : '') }, [el('div', { class: 'panel panel-clues' }, [UI.scrollArea(widget.cluesEl, { label: t('play.clues') })]), el('div', { class: 'panel' }, [widget.entryEl])]);
         if (!act) grid.style.opacity = '.55';
         M.content.appendChild(grid);
+        if (M.main) M.main.classList.toggle('play-fixed', puzzle.type === 'deduce' || puzzle.type === 'arith' || puzzle.type === 'near');
         const stopFit = Puzzle.autoFit(grid, grid.closest('.sa-view')), d0 = widget.destroy;
         widget.destroy = function () { stopFit(); d0(); };
       }
@@ -757,6 +760,7 @@
     function showReveal(re) {
       if (!M) return;
       M.content.textContent = '';
+      if (M.main) M.main.classList.remove('play-fixed');
       drawBoard();
       const rows = Object.keys(re.points).sort(function (a, b) { return re.ranks[a] - re.ranks[b]; });
       const tbl = el('table', { class: 'rtable' }, [el('tr', null, [el('th', { text: '#' }), el('th', { text: '' }), el('th', { text: isPick(re.kind) ? t('m.revealed') : t('play.time') }), el('th', { text: t('m.score') })])]);
